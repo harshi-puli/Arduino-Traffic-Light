@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>My Song Library</title>
+<style>
+body{background:#f3e9dc;font-family:Georgia,serif;text-align:center;color:#3b2a1a}
+.shelf{display:flex;justify-content:center;align-items:flex-end;gap:6px;
+  margin:90px auto 0;max-width:340px;border-bottom:18px solid #7a4a24;
+  box-shadow:0 8px 8px -4px #0005}
+.book{width:64px;border:0;border-radius:6px 6px 2px 2px;color:#fff;
+  font:bold 18px Georgia,serif;writing-mode:vertical-rl;cursor:pointer;
+  box-shadow:inset 6px 0 #0003,inset 0 12px #fff3,inset 0 -12px #fff3;
+  transition:transform .35s}
+.book.out{transform:translateY(-55px) scale(1.08)}
+#stop{margin-top:40px;padding:12px 30px;font:18px Georgia,serif}
+</style>
+
+<h1>My Song Library</h1>
+<h3 id="s">Ready</h3>
+<div class="shelf">
+  <button class="book" data-cmd="1" data-title="Jingle Bells"
+    style="height:220px;background:#a62b2b">Jingle Bells</button>
+  <button class="book" data-cmd="2" data-title="Happy Birthday"
+    style="height:250px;background:#2b5c8a">Happy Birthday</button>
+  <button class="book" data-cmd="3" data-title="Original tune"
+    style="height:200px;background:#3f7a4d">Original tune</button>
+</div>
+<button id="stop">Stop</button>
+
+<script>
+const books = document.querySelectorAll('.book');
+let clicked = 0;
+
+books.forEach(b => b.onclick = () => {
+  clicked = Date.now();
+  books.forEach(x => x.classList.toggle('out', x === b));
+  fetch('/' + b.dataset.cmd);
+});
+
+document.getElementById('stop').onclick = () => fetch('/s');
+
+setInterval(async () => {
+  const text = await (await fetch('/status')).text();
+  if (Date.now() - clicked < 800) return;
+  document.getElementById('s').textContent = text;
+  books.forEach(b => b.classList.toggle('out', b.dataset.title === text));
+}, 300);
+</script>
